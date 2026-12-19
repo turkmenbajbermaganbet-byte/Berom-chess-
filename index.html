@@ -1,0 +1,272 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<title>Шахматы Берома</title>
+<meta name="claude:search" content="Шахматы онлайн против компьютера. Играйте белыми или чёрными, выберите уровень сложности, ходите кликом по фигурам. Тёмный элегантный дизайн с золотыми акцентами. После партии показывает разбор ходов: какие были верными, какие ошибочными и как лучше было сыграть.">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<style>
+:root{--bg:#f3eee4;--panel:#fffaf0;--text:#2a2118;--muted:#7a6a55;--light:#ecd9b0;--dark:#a9733f;--accent:#b8862b;--sel:#e8c34a;--line:#d8c9a8;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#17130f;--panel:#221c15;--text:#f1e8d8;--muted:#a8977c;--light:#d9bf8c;--dark:#8a5a30;--accent:#e0b04a;--sel:#f2d25c;--line:#3a3023}}
+:root[data-theme="dark"]{--bg:#17130f;--panel:#221c15;--text:#f1e8d8;--muted:#a8977c;--light:#d9bf8c;--dark:#8a5a30;--accent:#e0b04a;--sel:#f2d25c;--line:#3a3023}
+*{box-sizing:border-box}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+body{margin:0;background:var(--bg);color:var(--text);font-family:Georgia,"Times New Roman",serif;min-height:100vh}
+.wrap{max-width:900px;margin:0 auto;padding:20px 14px 40px}
+h1{text-align:center;font-weight:400;letter-spacing:.12em;text-transform:uppercase;font-size:clamp(22px,5vw,34px);margin:8px 0 2px}
+h1 span{color:var(--accent)}
+.sub{text-align:center;color:var(--muted);margin:0 0 18px;font-style:italic}
+.game{display:flex;flex-wrap:wrap;gap:18px;justify-content:center;align-items:flex-start}
+.boardbox{width:min(92vw,520px)}
+#board{display:grid;width:100%;grid-template-columns:repeat(8,minmax(0,1fr));grid-template-rows:repeat(8,minmax(0,1fr));aspect-ratio:1;container-type:inline-size;border:6px solid var(--panel);outline:2px solid var(--accent);border-radius:6px;overflow:hidden;box-shadow:0 12px 30px rgba(0,0,0,.35)}
+.sq{position:relative;display:flex;align-items:center;justify-content:center;min-width:0;min-height:0;font-size:min(9.2vw,48px);font-size:9.6cqw;line-height:1;cursor:pointer;user-select:none;-webkit-tap-highlight-color:transparent}
+.sq.l{background:var(--light)}.sq.d{background:var(--dark)}
+.sq.last::before{content:"";position:absolute;inset:0;background:rgba(232,195,74,.45)}
+.sq.sel{background:var(--sel)!important}
+.sq.chk{background:radial-gradient(circle,#e5483a 20%,transparent 75%),var(--light)}
+.sq.tgt::after{content:"";position:absolute;width:28%;height:28%;border-radius:50%;background:rgba(30,20,10,.38)}
+.sq.tgt.cap::after{width:88%;height:88%;background:none;border:4px solid rgba(30,20,10,.4)}
+.p{position:relative;z-index:1;display:block;line-height:1;text-align:center;font-family:"Segoe UI Symbol","Noto Sans Symbols 2","Apple Symbols",serif}
+.p.w{color:#fffdf5;text-shadow:0 0 2px #000,0 1px 1px #000,1px 0 1px #000,-1px 0 1px #000}
+.p.b{color:#1c1410;text-shadow:0 0 1px rgba(255,255,255,.5)}
+.coord{position:absolute;font-size:10px;opacity:.7;z-index:2;font-family:sans-serif}
+.coord.r{top:2px;left:3px}.coord.f{bottom:1px;right:3px}
+#status{margin-top:12px;text-align:center;font-size:18px;min-height:28px;background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:8px}
+.side{width:min(92vw,300px);background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:16px}
+.side h2{margin:0 0 10px;font-size:14px;letter-spacing:.14em;text-transform:uppercase;color:var(--accent);font-weight:400}
+label{display:block;color:var(--muted);font-size:14px;margin:10px 0 4px}
+select,button{width:100%;padding:10px;font:inherit;font-size:16px;border-radius:8px;border:1px solid var(--line);background:var(--bg);color:var(--text)}
+button{background:var(--accent);color:#1a1209;border:0;font-weight:bold;margin-top:14px;cursor:pointer}
+button.sec{background:transparent;color:var(--text);border:1px solid var(--line);margin-top:8px}
+#moves{margin-top:14px;max-height:200px;overflow-y:auto;font-family:ui-monospace,Menlo,monospace;font-size:14px;color:var(--text);display:grid;grid-template-columns:32px 1fr 1fr;gap:3px 6px}
+#moves i{color:var(--muted);font-style:normal}
+.sq.good::before,.sq.bad::before{content:"";position:absolute;inset:0;z-index:0}
+.sq.good::before{background:rgba(60,170,90,.6)}.sq.bad::before{background:rgba(225,70,60,.6)}
+.rev{max-width:840px;margin:22px auto 0;background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:16px}
+.rev[hidden]{display:none}
+.rev h2{margin:0 0 10px;font-size:14px;letter-spacing:.14em;text-transform:uppercase;color:var(--accent);font-weight:400}
+.rev button{width:auto;padding:10px 16px;margin:4px 0 8px}
+.row{display:flex;flex-wrap:wrap;align-items:center;gap:4px 10px;padding:9px 8px;border-bottom:1px solid var(--line);cursor:pointer;border-radius:6px}
+.row:hover{background:rgba(184,134,43,.14)}
+.row b{color:var(--muted);min-width:28px}
+.tag{padding:2px 9px;border-radius:99px;font-size:13px;color:#fff}
+.k0{background:#2e9b57}.k1{background:#5a8f3c}.k2{background:#c99a1d}.k3{background:#d9762a}.k4{background:#c93d34}
+.tip{width:100%;color:var(--muted);font-size:14px;padding-left:38px}
+.by{margin-top:16px;padding-top:12px;border-top:1px solid var(--line);text-align:center;color:var(--accent);font-style:italic;font-size:15px}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>Шахматы Берома <span>♞</span></h1>
+  <p class="sub">Игровой зал Берома · сразитесь с компьютером</p>
+  <div class="game">
+    <div class="boardbox">
+      <div id="board"></div>
+      <div id="status"></div>
+    </div>
+    <div class="side">
+      <h2>Партия</h2>
+      <label for="lvl">Сложность</label>
+      <select id="lvl"><option value="1">Новичок</option><option value="2" selected>Любитель</option><option value="3">Сильный</option></select>
+      <label for="col">Ваш цвет</label>
+      <select id="col"><option value="w">Белые</option><option value="b">Чёрные</option></select>
+      <button id="new">Новая игра</button>
+      <button class="sec" id="undo">Отменить ход</button>
+      <h2 style="margin-top:18px">Ходы</h2>
+      <div id="moves"></div>
+      <div class="by">зделал бером Жигер озбек</div>
+    </div>
+  </div>
+  <div class="rev" id="rev" hidden><h2>Разбор партии</h2><div id="sum"></div><div id="list"></div></div>
+</div>
+<script>
+const G={p:'♟︎',n:'♞︎',b:'♝︎',r:'♜︎',q:'♛︎',k:'♚︎'};
+const V={p:100,n:320,b:330,r:500,q:900,k:0};
+const isW=p=>p&&p===p.toUpperCase();
+const col=p=>isW(p)?'w':'b';
+const START="rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR";
+function init(){const b=[];for(const ch of START){if(ch==='/')continue;if(/\d/.test(ch))for(let i=0;i<+ch;i++)b.push('');else b.push(ch)}return{b,turn:'w',cr:{K:1,Q:1,k:1,q:1}}}
+const N=[[-2,-1],[-2,1],[-1,-2],[-1,2],[1,-2],[1,2],[2,-1],[2,1]],K8=[[-1,-1],[-1,0],[-1,1],[0,-1],[0,1],[1,-1],[1,0],[1,1]];
+function attacked(b,sq,by){
+  const r=sq>>3,c=sq&7,w=by==='w';
+  const pr=r+(w?1:-1);
+  for(const dc of[-1,1]){const cc=c+dc;if(pr>=0&&pr<8&&cc>=0&&cc<8&&b[pr*8+cc]===(w?'P':'p'))return true}
+  for(const[dr,dc]of N){const rr=r+dr,cc=c+dc;if(rr>=0&&rr<8&&cc>=0&&cc<8&&b[rr*8+cc]===(w?'N':'n'))return true}
+  for(const[dr,dc]of K8){const rr=r+dr,cc=c+dc;if(rr>=0&&rr<8&&cc>=0&&cc<8&&b[rr*8+cc]===(w?'K':'k'))return true}
+  for(const[dr,dc]of K8){let rr=r+dr,cc=c+dc;const diag=dr&&dc;
+    while(rr>=0&&rr<8&&cc>=0&&cc<8){const p=b[rr*8+cc];if(p){const t=p.toLowerCase();if(col(p)===by&&(t==='q'||(diag?t==='b':t==='r')))return true;break}rr+=dr;cc+=dc}}
+  return false}
+function pseudo(s){
+  const{b,turn,cr}=s,me=turn,out=[];
+  for(let i=0;i<64;i++){const p=b[i];if(!p||col(p)!==me)continue;
+    const t=p.toLowerCase(),r=i>>3,c=i&7;
+    if(t==='p'){const d=me==='w'?-1:1,st=me==='w'?6:1,pr=me==='w'?0:7;
+      const add=(to,cap)=>out.push({f:i,t:to,cap,p:(to>>3)===pr?'q':null});
+      const f=(r+d)*8+c;
+      if(r+d>=0&&r+d<8&&!b[f]){add(f,0);if(r===st&&!b[f+d*8])add(f+d*8,0)}
+      for(const dc of[-1,1]){const cc=c+dc,rr=r+d;if(cc<0||cc>7||rr<0||rr>7)continue;const q=b[rr*8+cc];if(q&&col(q)!==me)add(rr*8+cc,1)}
+    }else if(t==='n'||t==='k'){
+      for(const[dr,dc]of(t==='n'?N:K8)){const rr=r+dr,cc=c+dc;if(rr<0||rr>7||cc<0||cc>7)continue;const q=b[rr*8+cc];if(!q||col(q)!==me)out.push({f:i,t:rr*8+cc,cap:!!q})}
+      if(t==='k'){const row=me==='w'?56:0;
+        if(i===row+4){
+          if(cr[me==='w'?'K':'k']&&!b[row+5]&&!b[row+6]&&b[row+7]===(me==='w'?'R':'r'))out.push({f:i,t:row+6,c:1});
+          if(cr[me==='w'?'Q':'q']&&!b[row+3]&&!b[row+2]&&!b[row+1]&&b[row]===(me==='w'?'R':'r'))out.push({f:i,t:row+2,c:1})}}
+    }else{
+      const dirs=K8.filter(([dr,dc])=>t==='q'||(t==='b'?dr&&dc:!(dr&&dc)));
+      for(const[dr,dc]of dirs){let rr=r+dr,cc=c+dc;
+        while(rr>=0&&rr<8&&cc>=0&&cc<8){const q=b[rr*8+cc];if(!q)out.push({f:i,t:rr*8+cc,cap:0});else{if(col(q)!==me)out.push({f:i,t:rr*8+cc,cap:1});break}rr+=dr;cc+=dc}}
+    }}
+  return out}
+function apply(s,m){
+  const b=s.b.slice(),p=b[m.f],cr={...s.cr};
+  b[m.t]=m.p?(isW(p)?'Q':'q'):p;b[m.f]='';
+  if(m.c){const row=m.t&~7;if(m.t&4){}if((m.t&7)===6){b[row+5]=b[row+7];b[row+7]=''}else{b[row+3]=b[row];b[row]=''}}
+  if(p==='K'){cr.K=cr.Q=0}if(p==='k'){cr.k=cr.q=0}
+  for(const q of[m.f,m.t]){if(q===63)cr.K=0;if(q===56)cr.Q=0;if(q===7)cr.k=0;if(q===0)cr.q=0}
+  return{b,turn:s.turn==='w'?'b':'w',cr}}
+const kingSq=(b,side)=>b.indexOf(side==='w'?'K':'k');
+const inCheck=(s,side=s.turn)=>attacked(s.b,kingSq(s.b,side),side==='w'?'b':'w');
+function legal(s){
+  const opp=s.turn==='w'?'b':'w';
+  return pseudo(s).filter(m=>{
+    if(m.c){const mid=(m.f+m.t)/2;if(inCheck(s)||attacked(s.b,mid,opp))return false}
+    const ns=apply(s,m);return!attacked(ns.b,kingSq(ns.b,s.turn),opp)})}
+function evaluate(s){
+  let v=0;
+  for(let i=0;i<64;i++){const p=s.b[i];if(!p)continue;const t=p.toLowerCase(),r=i>>3,c=i&7;
+    let x=V[t];const cen=7-(Math.abs(r-3.5)+Math.abs(c-3.5));
+    if(t==='n'||t==='b')x+=cen*4;if(t==='p'){x+=cen*2+(isW(p)?6-r:r-1)*6}
+    if(t==='k')x-=cen*2;
+    v+=isW(p)?x:-x}
+  return s.turn==='w'?v:-v}
+function search(s,d,a,b){
+  if(d===0)return evaluate(s);
+  const ms=legal(s);
+  if(!ms.length)return inCheck(s)?-99999-d:0;
+  ms.sort((x,y)=>(y.cap?1:0)-(x.cap?1:0));
+  for(const m of ms){const v=-search(apply(s,m),d-1,-b,-a);if(v>=b)return b;if(v>a)a=v}
+  return a}
+function best(s,lv){
+  const ms=legal(s);if(!ms.length)return null;
+  const cfg={1:{d:1,n:450,r:.5},2:{d:1,n:220,r:.25},3:{d:2,n:60,r:.05}}[lv];
+  if(Math.random()<cfg.r)return ms[Math.floor(Math.random()*ms.length)];
+  let bv=-Infinity,bm=ms[0];
+  for(const m of ms){const v=-search(apply(s,m),cfg.d-1,-Infinity,Infinity)+Math.random()*cfg.n;if(v>bv){bv=v;bm=m}}
+  return bm}
+
+let S,hist,me,sel=null,last=null,over=false,busy=false,gid=0,anim=null;
+const $=id=>document.getElementById(id);
+const name=i=>'abcdefgh'[i&7]+(8-(i>>3));
+function newGame(){
+  gid++;marks=null;$('rev').hidden=true;S=init();hist=[];me=$('col').value;sel=null;last=null;over=false;busy=false;
+  render();if(me==='b')cpu()}
+function render(){
+  const bd=$('board');bd.innerHTML='';
+  const tg=sel!==null?legal(S).filter(m=>m.f===sel):[];
+  const ck=inCheck(S)?kingSq(S.b,S.turn):-1;
+  for(let k=0;k<64;k++){
+    const i=me==='w'?k:63-k,r=i>>3,c=i&7,p=S.b[i];
+    const d=document.createElement('div');
+    d.className='sq '+((r+c)%2?'d':'l');d.dataset.i=i;
+    if(last&&(i===last.f||i===last.t))d.classList.add('last');
+    if(i===sel)d.classList.add('sel');
+    if(i===ck)d.classList.add('chk');
+    if(marks){if(marks.good.includes(i))d.classList.add('good');if(marks.bad.includes(i))d.classList.add('bad')}
+    const m=tg.find(x=>x.t===i);if(m){d.classList.add('tgt');if(m.cap)d.classList.add('cap')}
+    if(p){const s=document.createElement('span');s.className='p '+col(p);s.textContent=G[p.toLowerCase()];d.appendChild(s)}
+    if(k%8===0){const e=document.createElement('span');e.className='coord r';e.textContent=8-r;d.appendChild(e)}
+    if(k>55){const e=document.createElement('span');e.className='coord f';e.textContent='abcdefgh'[c];d.appendChild(e)}
+    d.onclick=()=>click(i);bd.appendChild(d)}
+  const mv=$('moves');mv.innerHTML='';
+  hist.forEach((h,j)=>{if(j%2===0){const n=document.createElement('i');n.textContent=(j/2+1)+'.';mv.appendChild(n)}const s=document.createElement('span');s.textContent=h;mv.appendChild(s)});
+  mv.scrollTop=mv.scrollHeight;
+  if(anim){const A=anim;anim=null;for(const a of A){const to=bd.querySelector('[data-i="'+a.t+'"] .p'),fr=bd.querySelector('[data-i="'+a.f+'"]');if(!to||!fr)continue;const x=fr.getBoundingClientRect(),y=to.parentNode.getBoundingClientRect();to.style.transition='none';to.style.zIndex=5;to.style.transform='translate('+(x.left-y.left)+'px,'+(x.top-y.top)+'px)';to.getBoundingClientRect();to.style.transition='transform .3s ease-in-out';to.style.transform='translate(0,0)'}}
+  let t;
+  if(marks)t=marks.text;else if(over)t=over;else if(busy)t='Компьютер думает…';else t=(inCheck(S)?'Шах! ':'')+'Ваш ход';
+  $('status').textContent=t}
+function click(i){
+  if(over||busy||S.turn!==me)return;
+  const p=S.b[i];
+  if(sel!==null){const m=legal(S).find(x=>x.f===sel&&x.t===i);if(m){play(m);return}}
+  sel=(p&&col(p)===me)?i:null;render()}
+function play(m){
+  hist.push(name(m.f)+(m.cap?'×':'–')+name(m.t)+(m.p?'=Q':''));
+  anim=[{f:m.f,t:m.t}];
+  if(m.c){const row=m.t&~7;anim.push((m.t&7)===6?{f:row+7,t:row+5}:{f:row,t:row+3})}
+  S=apply(S,m);last=m;sel=null;
+  if(!checkEnd())render();
+  if(!over&&S.turn!==me)cpu()}
+function checkEnd(){
+  if(legal(S).length)return false;
+  over=inCheck(S)?(S.turn===me?'Мат. Компьютер победил':'Мат! Вы победили 🎉'):'Пат. Ничья';
+  finalS=S;finalLast=last;render();setTimeout(showReview,700);return true}
+function cpu(){
+  busy=true;$('status').textContent='Компьютер думает…';
+  const g=gid;
+  setTimeout(()=>{if(g!==gid)return;const m=best(S,+$('lvl').value);if(g!==gid)return;busy=false;if(m)play(m)},380)}
+function undo(){
+  if(busy||!recorded.length)return;
+  const par=me==='w'?0:1;let k=recorded.length-1;
+  while(k>=0&&k%2!==par)k--;
+  if(k<par)return;
+  rebuild(recorded.slice(0,k))}
+let recorded=[];
+const _play=play;
+play=function(m){recorded.push(m);_play(m)};
+const _new=newGame;
+newGame=function(){recorded=[];_new()};
+function rebuild(rec){
+  gid++;marks=null;$('rev').hidden=true;busy=false;S=init();hist=[];recorded=[];last=null;sel=null;over=false;
+  for(const m of rec){hist.push(name(m.f)+(m.cap?'×':'–')+name(m.t)+(m.p?'=Q':''));recorded.push(m);S=apply(S,m);last=m}
+  if(me==='b'&&!rec.length){render();cpu();return}
+  render()}
+let finalS=null,finalLast=null,marks=null,rows=[];
+const KT=['Лучший ход','Хороший ход','Неточность','Ошибка','Грубая ошибка'];
+const kOf=l=>l<=15?0:l<=60?1:l<=150?2:l<=350?3:4;
+const fmt=(s,m)=>G[s.b[m.f].toLowerCase()]+' '+name(m.f)+(m.cap?'×':'–')+name(m.t);
+function analyze(s,m,i){
+  const ms=legal(s);let bv=-Infinity,bm=ms[0],pv=0;
+  for(const x of ms){const v=-search(apply(s,x),1,-Infinity,Infinity);if(v>bv){bv=v;bm=x}if(x.f===m.f&&x.t===m.t)pv=v}
+  return{s,m,bm,i,k:kOf(Math.min(1000,bv-pv)),same:bm.f===m.f&&bm.t===m.t}}
+function showReview(){
+  if(!over)return;
+  const g=gid;$('rev').hidden=false;$('list').innerHTML='';rows=[];$('sum').textContent='Анализируем партию…';
+  let s=init(),i=0;
+  (function step(){
+    if(g!==gid)return;
+    if(i>=recorded.length){done();return}
+    const m=recorded[i];
+    if(col(s.b[m.f])===me)rows.push(analyze(s,m,i));
+    s=apply(s,m);i++;
+    $('sum').textContent='Анализируем… '+i+'/'+recorded.length;
+    setTimeout(step,0)})()}
+function show(r){
+  S=r.s;last=null;sel=null;
+  const good=[r.bm.f,r.bm.t];
+  const bad=r.k>=2?[r.m.f,r.m.t].filter(x=>!good.includes(x)):[];
+  marks={good:r.k>=2?good:[r.m.f,r.m.t],bad,text:'Ход '+(Math.floor(r.i/2)+1)+': '+KT[r.k]+(r.k>=2?'. Лучше было '+name(r.bm.f)+'–'+name(r.bm.t):'')};
+  render();$('board').scrollIntoView({behavior:'smooth',block:'center'})}
+function done(){
+  const c=[0,0,0,0,0];rows.forEach(r=>c[r.k]++);
+  const sum=$('sum'),list=$('list');sum.innerHTML='';
+  const p=document.createElement('p');p.style.margin='0 0 8px';
+  p.textContent='Ваших ходов: '+rows.length+'. Лучших: '+c[0]+', хороших: '+c[1]+', неточностей: '+c[2]+', ошибок: '+c[3]+', грубых ошибок: '+c[4]+'.';
+  const h=document.createElement('p');h.style.cssText='margin:0 0 8px;color:var(--muted);font-size:14px';
+  h.textContent='Нажмите на ход, чтобы увидеть его на доске: зелёным отмечено, как лучше, красным — как сыграли вы. Разбор приблизительный: компьютер смотрит на 2 хода вперёд.';
+  const b=document.createElement('button');b.className='sec';b.textContent='К финальной позиции';
+  b.onclick=()=>{marks=null;S=finalS;last=finalLast;render()};
+  sum.append(p,h,b);
+  rows.forEach(r=>{
+    const d=document.createElement('div');d.className='row';
+    const n=document.createElement('b');n.textContent=(Math.floor(r.i/2)+1)+'.';
+    const mv=document.createElement('span');mv.textContent=fmt(r.s,r.m);
+    const t=document.createElement('span');t.className='tag k'+r.k;t.textContent=KT[r.k];
+    const tp=document.createElement('div');tp.className='tip';
+    tp.textContent=r.k>=2?'Лучше было: '+fmt(r.s,r.bm):'Правильный ход';
+    d.append(n,mv,t,tp);d.onclick=()=>show(r);list.appendChild(d)})}
+$('new').onclick=newGame;$('undo').onclick=undo;
+$('col').onchange=newGame;
+newGame();
+</script>
+</body>
+</html>
